@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocky Mountain Gunslingers - Stage Briefings</title>
+    <script>
+      window.addEventListener('error', function(event) {
+        var errorDiv = document.createElement('div');
+        errorDiv.style.position = 'fixed';
+        errorDiv.style.top = '0';
+        errorDiv.style.left = '0';
+        errorDiv.style.width = '100vw';
+        errorDiv.style.height = '100vh';
+        errorDiv.style.backgroundColor = '#fee2e2';
+        errorDiv.style.color = '#991b1b';
+        errorDiv.style.padding = '24px';
+        errorDiv.style.fontFamily = 'monospace';
+        errorDiv.style.zIndex = '999999';
+        errorDiv.style.overflow = 'auto';
+        errorDiv.innerHTML = '<h1>Runtime Error</h1><p><strong>Message:</strong> ' + event.message + '</p><p><strong>File:</strong> ' + event.filename + ':' + event.lineno + ':' + event.colno + '</p><pre>' + (event.error ? event.error.stack : '') + '</pre>';
+        document.body.appendChild(errorDiv);
+      });
+      window.addEventListener('unhandledrejection', function(event) {
+        var errorDiv = document.createElement('div');
+        errorDiv.style.position = 'fixed';
+        errorDiv.style.top = '0';
+        errorDiv.style.left = '0';
+        errorDiv.style.width = '100vw';
+        errorDiv.style.height = '100vh';
+        errorDiv.style.backgroundColor = '#fee2e2';
+        errorDiv.style.color = '#991b1b';
+        errorDiv.style.padding = '24px';
+        errorDiv.style.fontFamily = 'monospace';
+        errorDiv.style.zIndex = '999999';
+        errorDiv.style.overflow = 'auto';
+        errorDiv.innerHTML = '<h1>Unhandled Promise Rejection</h1><p><strong>Reason:</strong> ' + event.reason + '</p><pre>' + (event.reason && event.reason.stack ? event.reason.stack : '') + '</pre>';
+        document.body.appendChild(errorDiv);
+      });
+    </script>
+    
+    <!-- CDNs -->
+    <script crossorigin="anonymous" src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+      // Register custom classic React preset for Babel standalone to prevent dynamic ESM imports
+      Babel.registerPreset('react-classic', {
+        presets: [
+          [Babel.availablePresets['react'], { runtime: 'classic' }],
+          Babel.availablePresets['env']
+        ]
+      });
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        @media print {
+            @page {
+                margin: 0.2in;
+                size: portrait;
+            }
+            .page-break-after-always {
+                page-break-after: always;
+                break-after: page;
+            }
+            .break-inside-avoid {
+                break-inside: avoid;
+            }
+            body {
+                background-color: white !important;
+            }
+            .screen-view {
+                display: none !important;
+            }
+            .print-view {
+                display: block !important;
+                zoom: 0.85; /* Scale down to fit A4 while keeping relative layout */
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+        
+        /* Hide scrollbars but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body class="bg-[#F5F2ED] text-[#2C241E]">
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react-classic">
+        // Use window globals for reliability in standalone environments
+        const React = window.React;
+        const ReactDOM = window.ReactDOM;
+        const { useState, useEffect, useMemo } = React;
+
+        // Lucide Icon Component Wrapper - Simplified for standalone
+        const Icon = ({ name, size = 24, className = "" }) => {
+            // Manual SVG mapping for core icons to ensure zero-dependency reliability
+            const icons = {
+                Target: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+                Crosshair: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>,
+                Move: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>,
+                Shield: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+                Info: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+                Printer: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>,
+                ChevronRight: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="9 18 15 12 9 6"/></svg>,
+                ChevronLeft: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="15 18 9 12 15 6"/></svg>,
+                Layout: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>,
+                Zap: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+                Edit2: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>,
+                Save: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>,
+                Plus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+                Minus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+                Shapes: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M8.3 10a.7.7 0 0 1-.626-.379L5.155 4.582a.7.7 0 0 1 .626-1.022h5.038a.7.7 0 0 1 .626 1.022L8.926 9.621A.7.7 0 0 1 8.3 10Z"/><rect width="7" height="7" x="3" y="14" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>,
+                X: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+                Trash2: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>,
+                Download: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+                Upload: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
+                FileText: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>,
+                HelpCircle: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            };
+
+            return icons[name] || null;
+        };
+
+        // Define individual icon components for JSX compatibility
+        const Target = (props) => <Icon name="Target" {...props} />;
+        const Crosshair = (props) => <Icon name="Crosshair" {...props} />;
+        const Move = (props) => <Icon name="Move" {...props} />;
+        const Shield = (props) => <Icon name="Shield" {...props} />;
+        const Info = (props) => <Icon name="Info" {...props} />;
+        const Printer = (props) => <Icon name="Printer" {...props} />;
+        const ChevronRight = (props) => <Icon name="ChevronRight" {...props} />;
+        const ChevronLeft = (props) => <Icon name="ChevronLeft" {...props} />;
+        const Layout = (props) => <Icon name="Layout" {...props} />;
+        const Zap = (props) => <Icon name="Zap" {...props} />;
+        const Edit2 = (props) => <Icon name="Edit2" {...props} />;
+        const Save = (props) => <Icon name="Save" {...props} />;
+        const Plus = (props) => <Icon name="Plus" {...props} />;
+        const Minus = (props) => <Icon name="Minus" {...props} />;
+        const Shapes = (props) => <Icon name="Shapes" {...props} />;
+        const X = (props) => <Icon name="X" {...props} />;
+        const Trash2 = (props) => <Icon name="Trash2" {...props} />;
+        const Download = (props) => <Icon name="Download" {...props} />;
+        const Upload = (props) => <Icon name="Upload" {...props} />;
+        const FileText = (props) => <Icon name="FileText" {...props} />;
+        const HelpCircle = (props) => <Icon name="HelpCircle" {...props} />;
+        
+        const VERSION = '1.9.4';
+
+        const SHAPE_ORDER = ['square', 'circle', 'diamond', 'buzzard', 'tombstone'];
+
+        const SHAPE_LABELS = {
+            square: 'Square',
+            circle: 'Circle',
+            diamond: 'Diamond',
+            buzzard: 'Buzzard',
+            tombstone: 'Tombstone'
+        };
+
+        function getTargetShape(pos, type, index) {
+            const shapesKey = `${type}Shapes`;
+            const shapeKey = `${type}Shape`;
+            if (pos[shapesKey] && pos[shapesKey][index]) {
+                return pos[shapesKey][index];
+            }
+            return pos[shapeKey] || 'square';
+        }
+
+        function TargetShapeGraphic({
+            shape = 'square',
+            type,
+            label,
+            isPrint = false,
+            className = 'w-12 h-12',
+            onClick,
+            title,
+            showLabel = true,
+            interactive = false,
+        }) {
+            const displayLabel = label || type.toUpperCase();
+            const isMultiChar = displayLabel.length > 1;
+            const strokeColor = isPrint ? '#000000' : (type === 'p' ? '#D4A373' : '#2C241E');
+            const textColor = isPrint ? '#000000' : (type === 'p' ? '#D4A373' : '#2C241E');
+            const fillColor = '#FFFFFF';
+
+            const renderShape = () => {
+                switch (shape) {
+                    case 'circle':
+                        return (
+                            <React.Fragment>
+                                <circle cx="24" cy="24" r="20" fill={fillColor} stroke={strokeColor} strokeWidth="3" />
+                                {showLabel && (
+                                    <text x="24" y="25" textAnchor="middle" dominantBaseline="central" fill={textColor} fontSize={isMultiChar ? '13.5' : '22'} letterSpacing={isMultiChar ? '-0.5' : undefined} fontWeight="900" fontFamily="sans-serif">{displayLabel}</text>
+                                )}
+                            </React.Fragment>
+                        );
+                    case 'diamond':
+                        return (
+                            <React.Fragment>
+                                <polygon points="24,3 45,24 24,45 3,24" fill={fillColor} stroke={strokeColor} strokeWidth="3" strokeLinejoin="round" />
+                                {showLabel && (
+                                    <text x="24" y="25" textAnchor="middle" dominantBaseline="central" fill={textColor} fontSize={isMultiChar ? '11.5' : '20'} letterSpacing={isMultiChar ? '-0.4' : undefined} fontWeight="900" fontFamily="sans-serif">{displayLabel}</text>
+                                )}
+                            </React.Fragment>
+                        );
+                    case 'buzzard':
+                        return (
+                            <g>
+                                <path
+                                    d="M 11.0 8.5 L 13.0 8.5 L 14.0 8.9 L 15.0 9.6 L 15.8 10.9 L 16.2 11.8 L 16.3 12.9 L 15.9 13.6 L 14.5 14.9 L 14.3 15.5 L 14.7 16.5 L 15.2 16.3 L 15.7 15.0 L 16.4 14.2 L 17.2 13.8 L 18.9 13.7 L 23.5 15.2 L 28.3 15.9 L 34.0 19.6 L 35.8 21.2 L 38.7 24.6 L 43.5 32.3 L 45.0 34.2 L 44.8 34.7 L 43.7 34.2 L 43.5 34.9 L 42.8 34.7 L 42.6 35.2 L 42.2 35.4 L 41.5 35.1 L 41.0 36.0 L 40.3 35.5 L 39.7 36.4 L 37.6 34.7 L 37.5 36.8 L 37.1 36.9 L 35.9 36.0 L 35.6 37.0 L 33.0 34.7 L 32.8 34.8 L 32.9 35.8 L 31.8 35.3 L 32.1 36.1 L 31.9 36.1 L 29.2 34.8 L 28.5 35.1 L 24.5 33.0 L 24.7 34.0 L 24.4 34.5 L 24.5 35.5 L 24.9 36.4 L 25.4 36.6 L 26.9 36.2 L 27.5 36.4 L 26.7 36.8 L 26.3 37.5 L 27.3 38.1 L 27.4 39.0 L 26.3 38.3 L 25.4 39.0 L 25.1 39.0 L 23.8 37.3 L 23.3 37.4 L 22.0 39.0 L 20.7 38.9 L 20.0 39.5 L 20.7 38.1 L 21.6 37.7 L 21.7 37.5 L 20.8 37.6 L 20.0 37.1 L 19.4 37.0 L 18.8 37.4 L 18.3 38.2 L 18.9 36.8 L 19.7 36.4 L 19.3 36.1 L 18.0 36.3 L 18.5 35.7 L 19.9 35.5 L 21.0 36.1 L 21.7 36.2 L 22.6 35.9 L 22.4 35.5 L 22.6 35.0 L 22.3 34.7 L 22.5 34.3 L 22.0 32.6 L 22.2 32.2 L 21.9 31.8 L 22.0 31.0 L 21.7 29.9 L 17.2 26.4 L 14.5 23.3 L 13.8 21.8 L 11.3 20.9 L 9.4 19.2 L 9.1 18.5 L 9.3 16.4 L 9.7 15.8 L 10.7 14.9 L 10.7 14.3 L 9.0 13.6 L 8.4 12.8 L 7.3 12.5 L 6.1 12.6 L 4.7 13.1 L 3.8 12.8 L 3.0 13.4 L 3.2 11.8 L 4.7 10.2 L 6.1 9.7 L 8.6 9.5 L 9.5 8.9 L 11.0 8.5 Z"
+                                    fill={fillColor}
+                                    stroke={strokeColor}
+                                    strokeWidth="2.5"
+                                    strokeLinejoin="round"
+                                    strokeLinecap="round"
+                                />
+                                <circle cx="11.8" cy="11.2" r="1.1" fill={strokeColor} />
+                                {showLabel && (
+                                    <text x="27" y="24" textAnchor="middle" dominantBaseline="central" fill={textColor} fontSize={isMultiChar ? '10.5' : '16'} letterSpacing={isMultiChar ? '-0.4' : undefined} fontWeight="900" fontFamily="sans-serif">{displayLabel}</text>
+                                )}
+                            </g>
+                        );
+                    case 'tombstone':
+                        return (
+                            <React.Fragment>
+                                <path d="M 6 44 L 6 22 A 18 18 0 0 1 42 22 L 42 44 Z" fill={fillColor} stroke={strokeColor} strokeWidth="3" strokeLinejoin="round" />
+                                {showLabel && (
+                                    <text x="24" y="29" textAnchor="middle" dominantBaseline="central" fill={textColor} fontSize={isMultiChar ? '13' : '20'} letterSpacing={isMultiChar ? '-0.4' : undefined} fontWeight="900" fontFamily="sans-serif">{displayLabel}</text>
+                                )}
+                            </React.Fragment>
+                        );
+                    case 'square':
+                    default:
+                        return (
+                            <React.Fragment>
+                                <rect x="4" y="4" width="40" height="40" rx="5" fill={fillColor} stroke={strokeColor} strokeWidth="3" />
+                                {showLabel && (
+                                    <text x="24" y="25" textAnchor="middle" dominantBaseline="central" fill={textColor} fontSize={isMultiChar ? '14' : '22'} letterSpacing={isMultiChar ? '-0.5' : undefined} fontWeight="900" fontFamily="sans-serif">{displayLabel}</text>
+                                )}
+                            </React.Fragment>
+                        );
+                }
+            };
+
+            const svg = (
+                <svg viewBox="0 0 48 48" className={`${className} shrink-0 drop-shadow-xs transition-transform duration-150`} style={{ overflow: 'visible' }}>
+                    {renderShape()}
+                </svg>
+            );
+
+            if (interactive) {
+                return (
+                    <button type="button" onClick={onClick} title={title || `Shape: ${SHAPE_LABELS[shape]} (Click to cycle)`} className="cursor-pointer hover:scale-110 active:scale-95 transition-all p-0.5 rounded-lg focus:outline-none inline-flex items-center justify-center">
+                        {svg}
+                    </button>
+                );
+            }
+
+            return (
+                <div className="inline-flex items-center justify-center shrink-0" title={title || `${displayLabel} Target (${SHAPE_LABELS[shape]})`}>
+                    {svg}
+                </div>
+            );
+        }
+
+        const DEFAULT_STAGES = [
+            {
+                id: 1,
+                name: "Stage 1",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Start at A, hands on hat",
+                firearmOrder: "Pistol, rifle, shotgun",
+                firingPositions: "Pistol and rifle from A, Shotgun from B",
+                startLine: "Who's saying that stuff?",
+                rifleSequence: "Same instructions as pistol",
+                pistolSequence: "Lawrence Welk sweep from either end: 1, 22, 333, 4444",
+                shotgunSequence: "Engage until down",
+                otherInstructions: "",
+                layout: [
+                    { name: 'A', r: 4, p: 4, s: 0, rShape: 'diamond', pShape: 'circle', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'buzzard' },
+                    { name: 'C', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' }
+                ]
+            },
+            {
+                id: 2,
+                name: "Stage 2",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Start at B, shotgun in hand",
+                firearmOrder: "Shotgun, rifle, pistols",
+                firingPositions: "Shotgun from B, rifle and pistols from C",
+                startLine: "I just want a shot of whiskey",
+                rifleSequence: "Hopity sweep: 1, 22, 333, 22, 11",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                otherInstructions: "",
+                layout: [
+                    { name: 'A', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'circle' },
+                    { name: 'C', r: 3, p: 3, s: 0, rShape: 'buzzard', pShape: 'diamond', sShape: 'square' }
+                ]
+            },
+            {
+                id: 3,
+                name: "Stage 3",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Any position",
+                firearmOrder: "Rifle not last",
+                firingPositions: "Rifle and pistol from A, shotgun from B",
+                startLine: "Look behind you",
+                rifleSequence: "Squirrel sweep: 1, 22, 1, 33, 1, 44, 1",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                otherInstructions: "",
+                layout: [
+                    { name: 'A', r: 4, p: 4, s: 0, rShape: 'circle', pShape: 'diamond', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'buzzard' },
+                    { name: 'C', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' }
+                ]
+            },
+            {
+                id: 4,
+                name: "Stage 4",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "2+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "At C with hands together",
+                firearmOrder: "Shotgun last",
+                firingPositions: "All from C",
+                startLine: "I ain't got no dolls",
+                rifleSequence: "Delta Glen sweep: 1, 22, 3, 22, 1, 22, 3",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' },
+                    { name: 'C', r: 3, p: 3, s: 2, rShape: 'square', pShape: 'circle', sShape: 'diamond' }
+                ]
+            },
+            {
+                id: 5,
+                name: "Stage 5",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "A, B or C (SASS default)",
+                firearmOrder: "Rifle not last",
+                firingPositions: "Rifle and pistols from A, Shotgun from B and C",
+                startLine: "32 is my favourite number",
+                rifleSequence: "Tadpole sweep: 1, 2, 3, 4, 333, 22, 1",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 4, p: 4, s: 0, rShape: 'buzzard', pShape: 'circle', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 2, rShape: 'square', pShape: 'square', sShape: 'circle' },
+                    { name: 'C', r: 0, p: 0, s: 2, rShape: 'square', pShape: 'square', sShape: 'buzzard' }
+                ]
+            },
+            {
+                id: 6,
+                name: "Stage 6",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Shooter's choice",
+                firearmOrder: "Rifle not last",
+                firingPositions: "Rifle and pistols from C, shotgun from B and C",
+                startLine: "I'm ready for the ballet of death",
+                rifleSequence: "Tough Hombre sweep twice: 2, 2, 1, 3, 2 then 2, 2, 1, 3, 2",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 2, rShape: 'square', pShape: 'square', sShape: 'diamond' },
+                    { name: 'C', r: 3, p: 3, s: 2, rShape: 'diamond', pShape: 'buzzard', sShape: 'square' }
+                ]
+            },
+            {
+                id: 7,
+                name: "1911 Stage 7",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Start at A, hands on hat",
+                firearmOrder: "Pistol, rifle, shotgun",
+                firingPositions: "Pistol and rifle from A, Shotgun from B",
+                startLine: "The desert is a lonely place",
+                rifleSequence: "Same instructions as pistol",
+                pistolSequence: "Progressive sweep: 1, 22, 333, 4444",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 4, p: 4, s: 0, rShape: 'diamond', pShape: 'circle', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'buzzard' },
+                    { name: 'C', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' }
+                ]
+            },
+            {
+                id: 8,
+                name: "1911 Stage 8",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Start at B, shotgun in hand",
+                firearmOrder: "Shotgun, rifle, pistols",
+                firingPositions: "Shotgun from B, rifle and pistols from C",
+                startLine: "This town ain't big enough",
+                rifleSequence: "Double tap sweep: 11, 22, 33, 22, 11",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'buzzard' },
+                    { name: 'C', r: 3, p: 3, s: 0, rShape: 'circle', pShape: 'diamond', sShape: 'square' }
+                ]
+            },
+            {
+                id: 9,
+                name: "1911 Stage 9",
+                rifleRounds: "10",
+                pistolRounds: "10",
+                shotgunRounds: "4+",
+                staging: "Long arms safely staged, pistol holstered",
+                startPosition: "Any position",
+                firearmOrder: "Rifle not last",
+                firingPositions: "Rifle and pistol from A, shotgun from B",
+                startLine: "Draw your weapon",
+                rifleSequence: "Zig-zag sweep: 1, 3, 2, 4, 3, 2, 1",
+                pistolSequence: "Same instructions as rifle",
+                shotgunSequence: "Engage until down",
+                layout: [
+                    { name: 'A', r: 4, p: 4, s: 0, rShape: 'buzzard', pShape: 'square', sShape: 'square' },
+                    { name: 'B', r: 0, p: 0, s: 4, rShape: 'square', pShape: 'square', sShape: 'diamond' },
+                    { name: 'C', r: 0, p: 0, s: 0, rShape: 'square', pShape: 'square', sShape: 'square' }
+                ]
+            }
+        ];
+
+        const DEFAULT_MATCH_INFO = {
+            month: "February 2026",
+            club: "Rocky Mountain Gunslingers",
+            targetSetupInstructions: "",
+            hideMaxTargets: false
+        };
+
+        // Safe storage wrapper to prevent local storage security errors inside sandbox iframes
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    return typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
+                } catch (e) {
+                    console.warn("Storage access blocked/denied:", e);
+                    return null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    if (typeof window !== 'undefined' && window.localStorage) {
+                        window.localStorage.setItem(key, value);
+                    }
+                } catch (e) {
+                    console.warn("Storage write blocked/denied:", e);
+                }
+            }
+        };
+
+        function App() {
+            const [stages, setStages] = useState(() => {
+                try {
+                    const saved = safeStorage.getItem('rmg_stages');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        // Automatically rename stages 7, 8, 9 if they have the old names & ensure shapes
+                        const updatedParsed = parsed.map(s => {
+                            // Migration for layout object to array
+                            if (!s.layout || !Array.isArray(s.layout)) {
+                                const oldLayout = s.layout || { A: { r: 0, p: 0, s: 0 } };
+                                s.layout = Object.entries(oldLayout).map(([name, counts]) => ({
+                                    name: name || '?',
+                                    r: (counts && counts.r) || 0,
+                                    p: (counts && counts.p) || 0,
+                                    s: (counts && counts.s) || 0
+                                }));
+                            }
+                            s.layout = s.layout.map(pos => ({
+                                name: pos.name || 'A',
+                                r: Number(pos.r) || 0,
+                                p: Number(pos.p) || 0,
+                                s: Number(pos.s) || 0,
+                                rLabel: pos.rLabel === 'R/P' ? 'R/P' : 'R',
+                                pLabel: pos.pLabel === 'R/P' ? 'R/P' : 'P',
+                                rShape: pos.rShape || (s.id === 1 ? 'diamond' : s.id === 2 ? 'buzzard' : 'square'),
+                                pShape: pos.pShape || (s.id === 1 ? 'circle' : s.id === 2 ? 'diamond' : 'square'),
+                                sShape: pos.sShape || (s.id === 1 ? 'buzzard' : s.id === 2 ? 'circle' : 'square'),
+                                rShapes: Array.isArray(pos.rShapes) ? pos.rShapes : undefined,
+                                pShapes: Array.isArray(pos.pShapes) ? pos.pShapes : undefined,
+                                sShapes: Array.isArray(pos.sShapes) ? pos.sShapes : undefined,
+                            }));
+
+                            if (s.id === 7 && s.name === "Stage 7") return { ...s, name: "1911 Stage 7" };
+                            if (s.id === 8 && s.name === "Stage 8") return { ...s, name: "1911 Stage 8" };
+                            if (s.id === 9 && s.name === "Stage 9") return { ...s, name: "1911 Stage 9" };
+                            return s;
+                        });
+                        return updatedParsed;
+                    }
+                    return DEFAULT_STAGES;
+                } catch (e) {
+                    console.error("Failed to load stages from localStorage", e);
+                    return DEFAULT_STAGES;
+                }
+            });
+            const [matchInfo, setMatchInfo] = useState(() => {
+                try {
+                    const saved = safeStorage.getItem('rmg_match_info');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed.hideMaxTargets === undefined) {
+                            parsed.hideMaxTargets = false;
+                        }
+                        return parsed;
+                    }
+                    return DEFAULT_MATCH_INFO;
+                } catch (e) {
+                    console.error("Failed to load match info from localStorage", e);
+                    return DEFAULT_MATCH_INFO;
+                }
+            });
+            const [currentStageIdx, setCurrentStageIdx] = useState(0);
+            const [showSummary, setShowSummary] = useState(false);
+            const [isEditing, setIsEditing] = useState(false);
+            const [showHelp, setShowHelp] = useState(false);
+
+            const handleMonthChange = (e) => {
+                const input = e.target;
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+                const val = input.value.toUpperCase();
+                setMatchInfo(prev => ({ ...prev, month: val }));
+                
+                requestAnimationFrame(() => {
+                    input.selectionStart = start;
+                    input.selectionEnd = end;
+                });
+            };
+
+            useEffect(() => {
+                safeStorage.setItem('rmg_stages', JSON.stringify(stages));
+            }, [stages]);
+
+            useEffect(() => {
+                safeStorage.setItem('rmg_match_info', JSON.stringify(matchInfo));
+            }, [matchInfo]);
+
+            const currentStage = stages[currentStageIdx];
+
+            const totals = {
+                rifle: stages.reduce((acc, s) => acc + (parseInt(s.rifleRounds.replace(/[^0-9]/g, '')) || 0), 0),
+                pistol: stages.reduce((acc, s) => {
+                    if (s.name.startsWith('1911')) return acc;
+                    return acc + (parseInt(s.pistolRounds.replace(/[^0-9]/g, '')) || 0);
+                }, 0),
+                pistol1911: stages.reduce((acc, s) => {
+                    if (!s.name.startsWith('1911')) return acc;
+                    return acc + (parseInt(s.pistolRounds.replace(/[^0-9]/g, '')) || 0);
+                }, 0),
+                shotgun: stages.reduce((acc, s) => acc + (parseInt(s.shotgunRounds.replace(/[^0-9]/g, '')) || 0), 0)
+            };
+
+            const hasPlus = {
+                shotgun: stages.some(s => s.shotgunRounds.includes('+'))
+            };
+
+            const maxTargets = stages.reduce((acc, stage) => {
+                if (Array.isArray(stage.layout)) {
+                    stage.layout.forEach((pos, idx) => {
+                        if (!pos) return;
+                        if (!acc[idx]) {
+                            acc[idx] = { 
+                                r: 0, 
+                                p: 0, 
+                                s: 0,
+                                rLabel: pos.rLabel === 'R/P' ? 'R/P' : 'R',
+                                pLabel: pos.pLabel === 'R/P' ? 'R/P' : 'P',
+                                rShape: pos.rShape || 'square',
+                                pShape: pos.pShape || 'square',
+                                sShape: pos.sShape || 'square'
+                            };
+                        }
+                        if ((pos.r || 0) > acc[idx].r) {
+                            acc[idx].r = pos.r || 0;
+                            if (pos.rShape) acc[idx].rShape = pos.rShape;
+                            acc[idx].rLabel = pos.rLabel === 'R/P' ? 'R/P' : 'R';
+                        } else if ((pos.r || 0) > 0 && (pos.r || 0) === acc[idx].r && pos.rLabel === 'R/P') {
+                            acc[idx].rLabel = 'R/P';
+                        }
+                        if ((pos.p || 0) > acc[idx].p) {
+                            acc[idx].p = pos.p || 0;
+                            if (pos.pShape) acc[idx].pShape = pos.pShape;
+                            acc[idx].pLabel = pos.pLabel === 'R/P' ? 'R/P' : 'P';
+                        } else if ((pos.p || 0) > 0 && (pos.p || 0) === acc[idx].p && pos.pLabel === 'R/P') {
+                            acc[idx].pLabel = 'R/P';
+                        }
+                        if ((pos.s || 0) > acc[idx].s) {
+                            acc[idx].s = pos.s || 0;
+                            if (pos.sShape) acc[idx].sShape = pos.sShape;
+                        }
+                    });
+                }
+                return acc;
+            }, []);
+
+            const handleUpdateField = (field, value) => {
+                const newStages = [...stages];
+                newStages[currentStageIdx] = { ...currentStage, [field]: value };
+                setStages(newStages);
+            };
+
+            const handleUpdateLayout = (index, type, value) => {
+                const val = Math.max(0, Math.min(20, value));
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout[index]) {
+                    const pos = newLayout[index];
+                    const defaultShape = pos[`${type}Shape`] || 'square';
+                    const shapesKey = `${type}Shapes`;
+                    let shapes = pos[shapesKey] ? [...pos[shapesKey]] : [];
+                    if (shapes.length < val) {
+                        while (shapes.length < val) {
+                            shapes.push(defaultShape);
+                        }
+                    } else if (shapes.length > val) {
+                        shapes = shapes.slice(0, val);
+                    }
+
+                    newLayout[index] = { ...pos, [type]: val, [shapesKey]: shapes };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleUpdateRowShape = (index, type, shape) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout[index]) {
+                    const pos = newLayout[index];
+                    const count = pos[type] || 0;
+                    newLayout[index] = {
+                        ...pos,
+                        [`${type}Shape`]: shape,
+                        [`${type}Shapes`]: Array(count).fill(shape)
+                    };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleUpdateRifleLabel = (index, label) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout[index]) {
+                    newLayout[index] = { ...newLayout[index], rLabel: label };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleUpdatePistolLabel = (index, label) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout[index]) {
+                    newLayout[index] = { ...newLayout[index], pLabel: label };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleCycleTargetShape = (posIndex, type, targetIndex) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                const pos = newLayout[posIndex];
+                if (pos) {
+                    const count = pos[type] || 0;
+                    const currentShape = getTargetShape(pos, type, targetIndex);
+                    const currIdx = SHAPE_ORDER.indexOf(currentShape);
+                    const nextShape = SHAPE_ORDER[(currIdx + 1) % SHAPE_ORDER.length];
+
+                    const shapesKey = `${type}Shapes`;
+                    const defaultShape = pos[`${type}Shape`] || 'square';
+                    const currentShapes = pos[shapesKey] ? [...pos[shapesKey]] : Array(count).fill(defaultShape);
+                    while (currentShapes.length < count) {
+                        currentShapes.push(defaultShape);
+                    }
+                    currentShapes[targetIndex] = nextShape;
+
+                    newLayout[posIndex] = {
+                        ...pos,
+                        [shapesKey]: currentShapes
+                    };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleUpdatePositionName = (index, name) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout[index]) {
+                    newLayout[index] = { ...newLayout[index], name: name };
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleAddPosition = () => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout.length < 5) {
+                    const nextLetter = String.fromCharCode(65 + newLayout.length);
+                    newLayout.push({ 
+                        name: nextLetter, 
+                        r: 0, 
+                        p: 0, 
+                        s: 0,
+                        rShape: 'square',
+                        pShape: 'square',
+                        sShape: 'square'
+                    });
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const handleRemovePosition = (index) => {
+                const newStages = [...stages];
+                const newLayout = [...currentStage.layout];
+                if (newLayout.length > 1) {
+                    newLayout.splice(index, 1);
+                    newStages[currentStageIdx] = { ...currentStage, layout: newLayout };
+                    setStages(newStages);
+                }
+            };
+
+            const getSequenceOrder = (firearmOrder) => {
+                const lower = (firearmOrder || '').toLowerCase();
+                const types = ['rifle', 'pistol', 'shotgun'];
+                const occurrences = types.map(type => ({
+                    type,
+                    index: lower.indexOf(type)
+                })).filter(o => o.index !== -1);
+                occurrences.sort((a, b) => a.index - b.index);
+                let result = occurrences.map(o => o.type);
+                if (lower.includes('last')) {
+                    if (lower.includes('shotgun last') || (lower.includes('shotgun') && lower.includes('last') && lower.indexOf('shotgun') < lower.indexOf('last'))) {
+                        result = result.filter(t => t !== 'shotgun');
+                        result.push('shotgun');
+                    } else if (lower.includes('rifle last') || (lower.includes('rifle') && lower.includes('last') && lower.indexOf('rifle') < lower.indexOf('last'))) {
+                        result = result.filter(t => t !== 'rifle');
+                        result.push('rifle');
+                    } else if (lower.includes('pistol last') || (lower.includes('pistol') && lower.includes('last') && lower.indexOf('pistol') < lower.indexOf('last'))) {
+                        result = result.filter(t => t !== 'pistol');
+                        result.push('pistol');
+                    }
+                }
+                types.forEach(t => {
+                    if (!result.includes(t)) result.push(t);
+                });
+                return result;
+            };
+
+            const getVisiblePositions = (firingPositions, layout) => {
+                if (!Array.isArray(layout)) return [];
+                const upper = firingPositions.toUpperCase();
+                return layout.filter(pos => pos && pos.name && upper.includes(pos.name.toUpperCase()));
+            };
+
+            const nextStage = () => {
+                if (currentStageIdx < stages.length - 1) {
+                    setCurrentStageIdx(currentStageIdx + 1);
+                    setIsEditing(false);
+                }
+            };
+
+            const prevStage = () => {
+                if (currentStageIdx > 0) {
+                    setCurrentStageIdx(currentStageIdx - 1);
+                    setIsEditing(false);
+                }
+            };
+
+            const handleAddStage = () => {
+                const newId = Math.max(...stages.map(s => s.id), 0) + 1;
+                const newStage = {
+                    id: newId,
+                    name: `Stage ${newId}`,
+                    firearmOrder: "Rifle, Pistol, Shotgun",
+                    firingPositions: "A, B, C",
+                    startLine: "Ready",
+                    staging: "",
+                    startPosition: "",
+                    rifleRounds: "10",
+                    pistolRounds: "10",
+                    shotgunRounds: "4",
+                    rifleSequence: "10 rounds on rifle targets.",
+                    pistolSequence: "10 rounds on pistol targets.",
+                    shotgunSequence: "4 rounds on shotgun targets.",
+                    otherInstructions: "",
+                    layout: [
+                        { name: 'A', r: 4, p: 4, s: 0 },
+                        { name: 'B', r: 3, p: 3, s: 2 },
+                        { name: 'C', r: 3, p: 3, s: 2 }
+                    ]
+                };
+                const newStages = [...stages, newStage];
+                setStages(newStages);
+                setCurrentStageIdx(newStages.length - 1);
+                setIsEditing(true);
+                setShowSummary(false);
+            };
+
+            const handleDeleteStage = (index) => {
+                if (stages.length <= 1) return;
+                if (confirm("Are you sure you want to delete this stage?")) {
+                    const newStages = stages.filter((_, i) => i !== index);
+                    setStages(newStages);
+                    if (currentStageIdx >= newStages.length) {
+                        setCurrentStageIdx(Math.max(0, newStages.length - 1));
+                    }
+                    setIsEditing(false);
+                }
+            };
+
+            const exportToCSV = () => {
+                const headers = [
+                    'id', 'name', 'rifleRounds', 'pistolRounds', 'shotgunRounds', 
+                    'staging', 'startPosition', 'firearmOrder', 'firingPositions', 
+                    'startLine', 'rifleSequence', 'pistolSequence', 'shotgunSequence', 
+                    'otherInstructions', 'layout'
+                ];
+                
+                const rows = stages.map(stage => {
+                    return [
+                        stage.id,
+                        `"${stage.name.replace(/"/g, '""')}"`,
+                        `"${stage.rifleRounds.replace(/"/g, '""')}"`,
+                        `"${stage.pistolRounds.replace(/"/g, '""')}"`,
+                        `"${stage.shotgunRounds.replace(/"/g, '""')}"`,
+                        `"${stage.staging.replace(/"/g, '""')}"`,
+                        `"${stage.startPosition.replace(/"/g, '""')}"`,
+                        `"${stage.firearmOrder.replace(/"/g, '""')}"`,
+                        `"${stage.firingPositions.replace(/"/g, '""')}"`,
+                        `"${stage.startLine.replace(/"/g, '""')}"`,
+                        `"${stage.rifleSequence.replace(/"/g, '""')}"`,
+                        `"${stage.pistolSequence.replace(/"/g, '""')}"`,
+                        `"${stage.shotgunSequence.replace(/"/g, '""')}"`,
+                        `"${(stage.otherInstructions || '').replace(/"/g, '""')}"`,
+                        `"${JSON.stringify(stage.layout).replace(/"/g, '""')}"`
+                    ].join(',');
+                });
+                
+                const metaRow = [
+                    `Club: ${matchInfo.club}`, 
+                    `Date: ${matchInfo.month}`,
+                    `SetupInstructions: ${matchInfo.targetSetupInstructions || ''}`
+                ].map(f => `"${f.replace(/"/g, '""')}"`).join(',');
+                
+                const csvContent = [
+                    metaRow,
+                    headers.join(','), 
+                    ...rows
+                ].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                const safeMonth = matchInfo.month.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                link.setAttribute('download', `${safeMonth}_match_stages_v${VERSION}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            const importFromCSV = (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const text = e.target?.result;
+                    if (!text) return;
+
+                    const parseCSV = (csvText) => {
+                        const rows = [];
+                        let currentRow = [];
+                        let currentField = '';
+                        let inQuotes = false;
+
+                        for (let i = 0; i < csvText.length; i++) {
+                            const char = csvText[i];
+                            const nextChar = csvText[i + 1];
+
+                            if (char === '"') {
+                                if (inQuotes && nextChar === '"') {
+                                    currentField += '"';
+                                    i++;
+                                } else {
+                                    inQuotes = !inQuotes;
+                                }
+                            } else if (char === ',' && !inQuotes) {
+                                currentRow.push(currentField);
+                                currentField = '';
+                            } else if ((char === '\n' || char === '\r') && !inQuotes) {
+                                if (char === '\r' && nextChar === '\n') i++;
+                                currentRow.push(currentField);
+                                if (currentRow.length > 1 || currentRow[0] !== '') {
+                                    rows.push(currentRow);
+                                }
+                                currentRow = [];
+                                currentField = '';
+                            } else {
+                                currentField += char;
+                            }
+                        }
+                        if (currentRow.length > 0 || currentField !== '') {
+                            currentRow.push(currentField);
+                            rows.push(currentRow);
+                        }
+                        return rows;
+                    };
+
+                    const allRows = parseCSV(text);
+                    if (allRows.length < 2) return;
+
+                    let headerRowIndex = 0;
+                    const firstRow = allRows[0];
+                    
+                    if (firstRow[0] && firstRow[0].startsWith('Club:')) {
+                        headerRowIndex = 1;
+                        try {
+                            const clubPart = firstRow[0].split('Club:')[1]?.trim();
+                            const datePart = firstRow[1]?.split('Date:')[1]?.trim();
+                            const setupPart = firstRow[2]?.split('SetupInstructions:')[1]?.trim() || '';
+                            setMatchInfo({
+                                club: clubPart || matchInfo.club,
+                                month: datePart || matchInfo.month,
+                                targetSetupInstructions: setupPart
+                            });
+                        } catch (e) {
+                            console.error("Failed to parse metadata", e);
+                        }
+                    }
+
+                    const headers = allRows[headerRowIndex];
+                    const newStages = [];
+
+                    for (let i = headerRowIndex + 1; i < allRows.length; i++) {
+                        const row = allRows[i];
+                        if (row.length < headers.length) continue;
+
+                        const stage = {};
+                        headers.forEach((header, index) => {
+                            const cleanHeader = header.trim();
+                            if (cleanHeader === 'layout') {
+                                try {
+                                    stage[cleanHeader] = JSON.parse(row[index]);
+                                } catch (e) {
+                                    stage[cleanHeader] = [];
+                                }
+                            } else if (cleanHeader === 'id') {
+                                stage[cleanHeader] = parseInt(row[index]);
+                            } else {
+                                stage[cleanHeader] = row[index];
+                            }
+                        });
+                        newStages.push(stage);
+                    }
+
+                    if (newStages.length > 0) {
+                        setStages(newStages);
+                        setCurrentStageIdx(0);
+                        setShowSummary(false);
+                        alert(`Successfully imported ${newStages.length} stages.`);
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            };
+
+            const resetToDefault = () => {
+                if (confirm("Are you sure you want to clear all stage data? This will overwrite your changes.")) {
+                    setStages(stages.map(s => ({
+                        ...s,
+                        staging: "",
+                        startPosition: "",
+                        firingPositions: "",
+                        startLine: "",
+                        firearmOrder: "",
+                        rifleSequence: "",
+                        pistolSequence: "",
+                        shotgunSequence: "",
+                        layout: [
+                            { name: 'A', r: 0, p: 0, s: 0 },
+                            { name: 'B', r: 0, p: 0, s: 0 },
+                            { name: 'C', r: 0, p: 0, s: 0 }
+                        ]
+                    })));
+                    setIsEditing(false);
+                }
+            };
+
+            const handlePrint = () => {
+                window.focus();
+                setTimeout(() => {
+                    window.print();
+                }, 100);
+            };
+
+            return (
+                <div className="min-h-screen bg-[#F5F2ED] text-[#2C241E] font-sans selection:bg-[#D4A373] selection:text-white">
+                    {/* Screen View */}
+                    <div className="print:hidden screen-view">
+                        {/* Header */}
+                        <header className="bg-[#2C241E] text-[#F5F2ED] py-8 px-6 shadow-xl relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4A373] opacity-10 rounded-full -mr-32 -mt-32 blur-3xl" />
+                            <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#D4A373] opacity-5 rounded-full -ml-24 -mb-24 blur-2xl" />
+                            
+                            <div className="max-w-4xl mx-auto relative z-10">
+                                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                                    <div>
+                                        {isEditing ? (
+                                            <div className="space-y-2">
+                                                <input 
+                                                    type="text" 
+                                                    value={matchInfo.club} 
+                                                    onChange={(e) => setMatchInfo({ ...matchInfo, club: e.target.value })}
+                                                    className="text-4xl font-serif font-black uppercase tracking-tight bg-transparent border-b-2 border-[#D4A373] focus:outline-none w-full"
+                                                />
+                                                <input 
+                                                    type="text" 
+                                                    value={matchInfo.month} 
+                                                    onChange={handleMonthChange}
+                                                    className="text-[#D4A373] font-bold tracking-widest uppercase bg-transparent border-b border-[#D4A373]/30 focus:outline-none w-full"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <h1 className="text-4xl md:text-5xl font-serif font-black uppercase tracking-tight leading-none mb-2">
+                                                    {(matchInfo.club || '').toUpperCase()}
+                                                </h1>
+                                                <p className="text-[#D4A373] font-bold tracking-widest uppercase text-sm">
+                                                    {matchInfo.month} • Stage Briefings
+                                                </p>
+                                            </>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button 
+                                            onClick={() => setShowSummary(!showSummary)}
+                                            className={`px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${showSummary ? 'bg-[#D4A373] text-[#2C241E]' : 'bg-white/10 text-[#F5F2ED] hover:bg-white/20'}`}
+                                        >
+                                            <Shield size={16} />
+                                            {showSummary ? 'View Stages' : 'Match Summary'}
+                                        </button>
+                                        <button 
+                                            onClick={handleAddStage}
+                                            className="px-4 py-2 rounded-full text-sm font-bold bg-white/10 text-[#F5F2ED] hover:bg-white/20 transition-all flex items-center gap-2"
+                                        >
+                                            <Plus size={16} />
+                                            Add Stage
+                                        </button>
+                                        <button 
+                                            onClick={() => setIsEditing(!isEditing)}
+                                            className={`p-2 rounded-full transition-all ${isEditing ? 'bg-green-500 text-white' : 'bg-white/10 text-[#F5F2ED] hover:bg-white/20'}`}
+                                            title={isEditing ? "Save Changes" : "Edit Match"}
+                                        >
+                                            {isEditing ? <Save size={20} /> : <Edit2 size={20} />}
+                                        </button>
+                                        <button 
+                                            onClick={handlePrint}
+                                            className="p-2 rounded-full bg-white/10 text-[#F5F2ED] hover:bg-white/20 transition-all"
+                                            title="Print Briefings"
+                                        >
+                                            <Printer size={20} />
+                                        </button>
+                                        <button 
+                                            onClick={() => setShowHelp(true)}
+                                            className="p-2 rounded-full bg-white/10 text-[#F5F2ED] hover:bg-white/20 transition-all flex items-center gap-1.5"
+                                            title="Help & Cowboy Manual"
+                                        >
+                                            <HelpCircle size={20} />
+                                            <span className="text-xs font-bold pr-1 hidden sm:inline">Guide</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main className="max-w-4xl mx-auto px-6 py-12">
+                            {showSummary ? (
+                                <div className="space-y-8">
+                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-[#E5E0D8]">
+                                        <div className="flex justify-between items-center mb-6">
+                                            <h2 className="text-2xl font-serif font-bold flex items-center gap-3">
+                                                <Shield className="text-[#D4A373]" />
+                                                Match Round Counts
+                                            </h2>
+                                            <div className="flex gap-4">
+                                                <button 
+                                                    onClick={exportToCSV}
+                                                    className="text-xs text-[#2C241E] hover:text-[#D4A373] transition-colors flex items-center gap-1"
+                                                    title="Export stages to CSV"
+                                                >
+                                                    <Download size={14} /> Save File
+                                                </button>
+                                                <label className="text-xs text-[#2C241E] hover:text-[#D4A373] transition-colors flex items-center gap-1 cursor-pointer" title="Import stages from CSV">
+                                                    <Upload size={14} /> Load File
+                                                    <input 
+                                                        type="file" 
+                                                        accept=".csv" 
+                                                        onChange={importFromCSV} 
+                                                        className="hidden" 
+                                                    />
+                                                </label>
+                                                <button 
+                                                    onClick={resetToDefault}
+                                                    className="text-xs text-[#A69F98] hover:text-red-500 transition-colors flex items-center gap-1"
+                                                >
+                                                    <X size={14} /> Clear All Stage Data
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="flex justify-end mb-4">
+                                            <button 
+                                                onClick={handlePrint}
+                                                className="px-4 py-2 bg-[#2C241E] text-[#F5F2ED] rounded-full text-sm font-bold hover:bg-[#D4A373] transition-all flex items-center gap-2"
+                                            >
+                                                <Printer size={16} />
+                                                Print All Stages
+                                            </button>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                            <div className="p-6 bg-[#F5F2ED] rounded-2xl border border-[#E5E0D8]">
+                                                <p className="text-xs uppercase tracking-widest text-[#A69F98] font-bold mb-1">Total Rifle</p>
+                                                <p className="text-4xl font-serif font-black text-[#2C241E]">{totals.rifle}</p>
+                                            </div>
+                                            <div className="p-6 bg-[#F5F2ED] rounded-2xl border border-[#E5E0D8]">
+                                                <p className="text-xs uppercase tracking-widest text-[#A69F98] font-bold mb-1">Total Pistol</p>
+                                                <p className="text-4xl font-serif font-black text-[#2C241E]">{totals.pistol}</p>
+                                            </div>
+                                            <div className="p-6 bg-[#F5F2ED] rounded-2xl border border-[#E5E0D8]">
+                                                <p className="text-xs uppercase tracking-widest text-[#A69F98] font-bold mb-1">Total 1911</p>
+                                                <p className="text-4xl font-serif font-black text-[#2C241E]">{totals.pistol1911}</p>
+                                            </div>
+                                            <div className="p-6 bg-[#F5F2ED] rounded-2xl border border-[#E5E0D8]">
+                                                <p className="text-xs uppercase tracking-widest text-[#A69F98] font-bold mb-1">Total Shotgun</p>
+                                                <p className="text-4xl font-serif font-black text-[#2C241E]">{totals.shotgun}{hasPlus.shotgun ? '+' : ''}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {(!matchInfo.hideMaxTargets || isEditing) && (
+                                        <div className="bg-white rounded-3xl p-8 shadow-sm border border-[#E5E0D8]">
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-[#E5E0D8] pb-4">
+                                                <h2 className="text-2xl font-serif font-bold flex items-center gap-3">
+                                                    <Target className="text-[#D4A373]" />
+                                                    Maximum Targets per Position
+                                                </h2>
+                                                {isEditing && (
+                                                    <label className="flex items-center gap-2 text-sm text-[#5C544E] font-medium select-none cursor-pointer">
+                                                        <input 
+                                                            type="checkbox" 
+                                                            checked={!matchInfo.hideMaxTargets}
+                                                            onChange={(e) => setMatchInfo({ ...matchInfo, hideMaxTargets: !e.target.checked })}
+                                                            className="rounded border-[#D4A373] text-[#D4A373] focus:ring-[#D4A373]"
+                                                        />
+                                                        Show in Match Summary & Print
+                                                    </label>
+                                                )}
+                                            </div>
+
+                                            {matchInfo.hideMaxTargets ? (
+                                                <div className="p-4 bg-[#F5F2ED]/50 rounded-xl border border-dashed border-[#E5E0D8] text-center text-[#A69F98] italic text-sm">
+                                                    This block is currently hidden in view and print modes. Toggle "Show in Match Summary & Print" to enable.
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+                                                    {maxTargets.map((target, idx) => (
+                                                        <div key={idx} className="px-3 py-4 bg-[#F5F2ED] rounded-2xl border border-[#E5E0D8]">
+                                                            <p className="text-xs uppercase tracking-widest text-[#A69F98] font-bold mb-3">Position {String.fromCharCode(65 + idx)}</p>
+                                                            <div className="space-y-4 w-full">
+                                                                <div className="flex items-center border-b border-[#E5E0D8] pb-2">
+                                                                    <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                        {Array.from({ length: target.r || 0 }).map((_, i) => (
+                                                                            <TargetShapeGraphic key={i} shape={target.rShape || 'square'} type="r" label={target.rLabel || 'R'} className="w-7 h-7" />
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="w-6 shrink-0 text-right text-lg font-black">{target.r}</div>
+                                                                </div>
+                                                                <div className="flex items-center border-b border-[#E5E0D8] pb-2">
+                                                                    <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                        {Array.from({ length: target.p || 0 }).map((_, i) => (
+                                                                            <TargetShapeGraphic key={i} shape={target.pShape || 'square'} type="p" label={target.pLabel || 'P'} className="w-7 h-7" />
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="w-6 shrink-0 text-right text-lg font-black">{target.p}</div>
+                                                                </div>
+                                                                <div className="flex items-center">
+                                                                    <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                        {Array.from({ length: target.s || 0 }).map((_, i) => (
+                                                                            <TargetShapeGraphic key={i} shape={target.sShape || 'square'} type="s" className="w-7 h-7" />
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="w-6 shrink-0 text-right text-lg font-black">{target.s}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    <div id="target-setup-instructions-card-html" className="bg-white rounded-3xl p-8 shadow-sm border border-[#E5E0D8]">
+                                        <h2 id="target-setup-instructions-heading-html" className="text-2xl font-serif font-bold flex items-center gap-3 mb-6">
+                                            <FileText className="text-[#D4A373]" />
+                                            Target Setup Instructions
+                                        </h2>
+                                        {isEditing ? (
+                                            <textarea
+                                                id="target-setup-instructions-textarea-html"
+                                                value={matchInfo.targetSetupInstructions || ""}
+                                                onChange={(e) => setMatchInfo({ ...matchInfo, targetSetupInstructions: e.target.value })}
+                                                placeholder="Enter target setup instructions, patterns, or notes for the match..."
+                                                className="w-full h-32 p-4 bg-[#F5F2ED] rounded-xl border border-[#D4A373] text-[#2C241E] placeholder-[#A69F98] focus:ring-1 focus:ring-[#D4A373] outline-none transition-all resize-y font-sans"
+                                            />
+                                        ) : (
+                                            <div className="w-full min-h-[8rem] p-4 bg-[#F5F2ED]/50 rounded-xl border border-[#E5E0D8] text-[#2C241E] font-sans whitespace-pre-wrap leading-relaxed text-left">
+                                                {matchInfo.targetSetupInstructions ? (
+                                                    matchInfo.targetSetupInstructions
+                                                ) : (
+                                                    <span className="text-[#A69F98] italic">No target setup instructions entered yet. Click the Edit button in the header to add instructions.</span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        {stages.map((stage, idx) => (
+                                            <button
+                                                key={stage.id}
+                                                onClick={() => {
+                                                    setCurrentStageIdx(idx);
+                                                    setShowSummary(false);
+                                                }}
+                                                className="p-6 bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#D4A373] transition-all text-left group"
+                                            >
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#A69F98]">Stage {stage.id}</span>
+                                                    <ChevronRight size={16} className="text-[#A69F98] group-hover:text-[#D4A373] transition-colors" />
+                                                </div>
+                                                <h4 className="text-lg font-serif font-bold text-[#2C241E]">{stage.name}</h4>
+                                                <div className="mt-4 flex gap-3 text-[10px] font-bold text-[#A69F98]">
+                                                    <span>{stage.rifleRounds}R</span>
+                                                    <span>{stage.pistolRounds}P</span>
+                                                    <span>{stage.shotgunRounds}S</span>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="space-y-8">
+                                    {/* Stage Navigation */}
+                                    <div className="flex items-center justify-between mb-12">
+                                        <button 
+                                            onClick={prevStage}
+                                            disabled={currentStageIdx === 0}
+                                            className="p-3 rounded-full bg-white border border-[#E5E0D8] text-[#2C241E] disabled:opacity-30 hover:border-[#D4A373] transition-all"
+                                        >
+                                            <ChevronLeft size={24} />
+                                        </button>
+                                        <div className="text-center">
+                                            <div className="flex items-center justify-center gap-4">
+                                                {isEditing ? (
+                                                    <input 
+                                                        type="text" 
+                                                        value={currentStage.name} 
+                                                        onChange={(e) => handleUpdateField('name', e.target.value)}
+                                                        className="text-5xl font-serif font-black text-center bg-transparent border-b-2 border-[#D4A373] focus:outline-none"
+                                                    />
+                                                ) : (
+                                                    <h2 className="text-5xl font-serif font-black text-[#2C241E]">{currentStage.name}</h2>
+                                                )}
+                                                {isEditing && stages.length > 1 && (
+                                                    <button 
+                                                        onClick={() => handleDeleteStage(currentStageIdx)}
+                                                        className="p-2 text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                                                        title="Delete Stage"
+                                                    >
+                                                        <Trash2 size={24} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#A69F98] mt-1">
+                                                Stage {currentStageIdx + 1} of {stages.length}
+                                            </p>
+                                        </div>
+                                        <button 
+                                            onClick={nextStage}
+                                            disabled={currentStageIdx === stages.length - 1}
+                                            className="p-3 rounded-full bg-white border border-[#E5E0D8] text-[#2C241E] disabled:opacity-30 hover:border-[#D4A373] transition-all"
+                                        >
+                                            <ChevronRight size={24} />
+                                        </button>
+                                    </div>
+
+                                    {/* Main Content Grid */}
+                                    <div className="space-y-8">
+                                        {/* Round Counts Row */}
+                                        <div className="grid grid-cols-3 gap-6">
+                                            <div className="bg-white p-6 rounded-3xl border border-[#E5E0D8] flex flex-col items-center shadow-sm">
+                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[#A69F98] mb-2">Rifle</span>
+                                                {isEditing ? (
+                                                    <input 
+                                                        type="text" 
+                                                        value={currentStage.rifleRounds} 
+                                                        onChange={(e) => handleUpdateField('rifleRounds', e.target.value)}
+                                                        className="text-3xl font-serif font-black text-center w-full bg-[#F5F2ED] rounded p-1"
+                                                    />
+                                                ) : (
+                                                    <span className="text-4xl font-serif font-black text-[#2C241E]">{currentStage.rifleRounds}</span>
+                                                )}
+                                            </div>
+                                            <div className="bg-white p-6 rounded-3xl border border-[#E5E0D8] flex flex-col items-center shadow-sm">
+                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[#A69F98] mb-2">Pistol</span>
+                                                {isEditing ? (
+                                                    <input 
+                                                        type="text" 
+                                                        value={currentStage.pistolRounds} 
+                                                        onChange={(e) => handleUpdateField('pistolRounds', e.target.value)}
+                                                        className="text-3xl font-serif font-black text-center w-full bg-[#F5F2ED] rounded p-1"
+                                                    />
+                                                ) : (
+                                                    <span className="text-4xl font-serif font-black text-[#2C241E]">{currentStage.pistolRounds}</span>
+                                                )}
+                                            </div>
+                                            <div className="bg-white p-6 rounded-3xl border border-[#E5E0D8] flex flex-col items-center shadow-sm">
+                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[#A69F98] mb-2">Shotgun</span>
+                                                {isEditing ? (
+                                                    <input 
+                                                        type="text" 
+                                                        value={currentStage.shotgunRounds} 
+                                                        onChange={(e) => handleUpdateField('shotgunRounds', e.target.value)}
+                                                        className="text-3xl font-serif font-black text-center w-full bg-[#F5F2ED] rounded p-1"
+                                                    />
+                                                ) : (
+                                                    <span className="text-4xl font-serif font-black text-[#2C241E]">{currentStage.shotgunRounds}</span>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {/* Details Card */}
+                                        <div className="bg-white rounded-3xl p-8 shadow-sm border border-[#E5E0D8] space-y-8">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="p-2 bg-[#F5F2ED] rounded-lg text-[#D4A373]">
+                                                            <Zap size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-[10px] uppercase font-bold tracking-widest text-[#A69F98]">Staging</h4>
+                                                            {isEditing ? (
+                                                                <textarea 
+                                                                    value={currentStage.staging} 
+                                                                    onChange={(e) => handleUpdateField('staging', e.target.value)}
+                                                                    className="w-full font-medium leading-relaxed bg-[#F5F2ED] border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                    rows={2}
+                                                                />
+                                                            ) : (
+                                                                <p className="text-[#2C241E] font-medium leading-relaxed">{currentStage.staging}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="p-2 bg-[#F5F2ED] rounded-lg text-[#D4A373]">
+                                                            <Layout size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-[10px] uppercase font-bold tracking-widest text-[#A69F98]">Firing Positions</h4>
+                                                            {isEditing ? (
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={currentStage.firingPositions} 
+                                                                    onChange={(e) => handleUpdateField('firingPositions', e.target.value)}
+                                                                    className="w-full font-medium leading-relaxed bg-[#F5F2ED] border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                />
+                                                            ) : (
+                                                                <p className="text-[#2C241E] font-medium leading-relaxed">{currentStage.firingPositions}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="p-2 bg-[#F5F2ED] rounded-lg text-[#D4A373]">
+                                                            <Move size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-[10px] uppercase font-bold tracking-widest text-[#A69F98]">Start Position</h4>
+                                                            {isEditing ? (
+                                                                <textarea 
+                                                                    value={currentStage.startPosition} 
+                                                                    onChange={(e) => handleUpdateField('startPosition', e.target.value)}
+                                                                    className="w-full font-medium leading-relaxed bg-[#F5F2ED] border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                    rows={2}
+                                                                />
+                                                            ) : (
+                                                                <p className="text-[#2C241E] font-medium leading-relaxed">{currentStage.startPosition}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="p-2 bg-[#F5F2ED] rounded-lg text-[#D4A373]">
+                                                            <Info size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-[10px] uppercase font-bold tracking-widest text-[#A69F98]">Start Line</h4>
+                                                            {isEditing ? (
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={currentStage.startLine} 
+                                                                    onChange={(e) => handleUpdateField('startLine', e.target.value)}
+                                                                    className="w-full font-medium italic leading-relaxed bg-[#F5F2ED] border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                />
+                                                            ) : (
+                                                                <p className="text-[#2C241E] font-medium italic leading-relaxed">"{currentStage.startLine}"</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="p-2 bg-[#F5F2ED] rounded-lg text-[#D4A373]">
+                                                            <Target size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="text-[10px] uppercase font-bold tracking-widest text-[#A69F98]">Firearm Order</h4>
+                                                            {isEditing ? (
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={currentStage.firearmOrder} 
+                                                                    onChange={(e) => handleUpdateField('firearmOrder', e.target.value)}
+                                                                    className="w-full font-medium leading-relaxed bg-[#F5F2ED] border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                />
+                                                            ) : (
+                                                                <p className="text-[#2C241E] font-medium leading-relaxed">{currentStage.firearmOrder}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Sequences Card */}
+                                        <div className="bg-[#2C241E] text-[#F5F2ED] rounded-3xl p-10 space-y-8 shadow-2xl relative overflow-hidden">
+                                            <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4A373] opacity-5 rounded-full -mr-32 -mt-32 blur-3xl" />
+                                            <h3 className="text-2xl font-serif font-bold text-[#D4A373] flex items-center gap-3 relative z-10">
+                                                <Crosshair size={28} />
+                                                Shooting Sequences
+                                            </h3>
+                                            <div className="space-y-6 relative z-10">
+                                                {getSequenceOrder(currentStage.firearmOrder).map((type) => {
+                                                    const field = `${type}Sequence`;
+                                                    const label = type.charAt(0).toUpperCase() + type.slice(1);
+                                                    return (
+                                                        <div key={type} className="border-l-2 border-[#D4A373]/30 pl-6">
+                                                            <h5 className="text-[10px] uppercase tracking-widest text-[#A69F98] font-bold mb-2">{label}</h5>
+                                                            {isEditing ? (
+                                                                <textarea 
+                                                                    value={currentStage[field]} 
+                                                                    onChange={(e) => handleUpdateField(field, e.target.value)}
+                                                                    className="w-full font-medium bg-transparent border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                                    rows={2}
+                                                                />
+                                                            ) : (
+                                                                <p className="text-xl font-medium leading-tight">{currentStage[field]}</p>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                                
+                                                {/* Other Instructions */}
+                                                <div className="border-l-2 border-[#D4A373]/30 pl-6">
+                                                    <h5 className="text-[10px] uppercase tracking-widest text-[#A69F98] font-bold mb-2">Other Instructions</h5>
+                                                    {isEditing ? (
+                                                        <textarea 
+                                                            value={currentStage.otherInstructions || ""} 
+                                                            onChange={(e) => handleUpdateField('otherInstructions', e.target.value)}
+                                                            className="w-full font-medium bg-transparent border border-[#D4A373]/30 rounded p-2 focus:outline-none focus:border-[#D4A373]"
+                                                            rows={2}
+                                                            placeholder="Any additional instructions..."
+                                                        />
+                                                    ) : (
+                                                        <p className="text-xl font-medium leading-tight">{currentStage.otherInstructions || "None"}</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Target Layout Visualizer */}
+                                        {Array.isArray(currentStage.layout) && (
+                                            <div className="space-y-6">
+                                                <div className="flex items-center justify-between">
+                                                    <h4 className="text-xs uppercase tracking-widest text-[#A69F98] font-bold flex items-center gap-2">
+                                                        <Layout size={14} />
+                                                        Target Layout
+                                                    </h4>
+                                                    {isEditing && currentStage.layout.length < 5 && (
+                                                        <button 
+                                                            onClick={handleAddPosition}
+                                                            className="text-[10px] font-bold text-[#D4A373] hover:text-[#2C241E] flex items-center gap-1 bg-[#D4A373]/10 px-2 py-1 rounded transition-colors"
+                                                        >
+                                                            <Plus size={10} /> Add Position
+                                                        </button>
+                                                    )}
+                                                </div>
+                                                <div className={`grid gap-6 ${
+                                                    currentStage.layout.length === 1 ? 'grid-cols-1' :
+                                                    'grid-cols-1 md:grid-cols-2'
+                                                }`}>
+                                                    {currentStage.layout.map((pos, idx) => {
+                                                        if (!pos) return null;
+                                                        return (
+                                                            <div key={idx} className={`bg-[#F5F2ED] rounded-3xl border border-[#E5E0D8] ${isEditing ? 'p-4' : 'px-4 py-6'} flex flex-col items-center min-h-[180px] relative group hover:border-[#D4A373] transition-all shadow-sm`}>
+                                                                {isEditing ? (
+                                                                    <>
+                                                                        <div className="w-full flex justify-between items-center mb-6">
+                                                                            <input 
+                                                                                type="text"
+                                                                                value={pos.name}
+                                                                                onChange={(e) => handleUpdatePositionName(idx, e.target.value)}
+                                                                                className="font-serif font-black text-2xl text-[#2C241E] bg-transparent border-b-2 border-[#D4A373]/30 w-full focus:outline-none focus:border-[#D4A373] text-center"
+                                                                                placeholder="Name"
+                                                                            />
+                                                                            {currentStage.layout.length > 1 && (
+                                                                                <button 
+                                                                                    onClick={() => handleRemovePosition(idx)}
+                                                                                    className="text-[#A69F98] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity ml-2"
+                                                                                >
+                                                                                    <X size={16} />
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="space-y-5 w-full">
+                                                                            {[
+                                                                                { type: 'r', label: 'Rifle', color: 'text-[#2C241E]', border: 'border-[#2C241E]/30', count: pos.r || 0, shapeKey: 'rShape' },
+                                                                                { type: 'p', label: 'Pistol', color: 'text-[#D4A373]', border: 'border-[#D4A373]/40', count: pos.p || 0, shapeKey: 'pShape' },
+                                                                                { type: 's', label: 'Shotgun', color: 'text-[#2C241E]', border: 'border-[#2C241E]/30', count: pos.s || 0, shapeKey: 'sShape' }
+                                                                            ].map(({ type: gunType, label: gunLabel, color: gunColor, border: gunBorder, count, shapeKey }) => {
+                                                                                const rowShape = pos[shapeKey] || 'square';
+                                                                                const rifleLabel = pos.rLabel === 'R/P' ? 'R/P' : 'R';
+                                                                                const pistolLabel = pos.pLabel === 'R/P' ? 'R/P' : 'P';
+                                                                                const displayGunLabel = gunType === 'r' ? (rifleLabel === 'R/P' ? 'Rifle/Pistol' : 'Rifle') : gunType === 'p' ? (pistolLabel === 'R/P' ? 'Rifle/Pistol' : 'Pistol') : gunLabel;
+                                                                                const displayBadge = gunType === 'r' ? rifleLabel : gunType === 'p' ? pistolLabel : gunType.toUpperCase();
+                                                                                return (
+                                                                                    <div key={gunType} className={`p-3 rounded-xl border ${gunBorder} bg-white space-y-2.5`}>
+                                                                                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                                                                                            <span className={`text-xs font-black uppercase tracking-wider ${gunColor}`}>
+                                                                                                {displayGunLabel} ({displayBadge})
+                                                                                            </span>
+                                                                                            <div className="flex items-center gap-1.5">
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    onClick={() => handleUpdateLayout(idx, gunType, Math.max(0, count - 1))}
+                                                                                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-[#F5F2ED] hover:bg-[#E5E0D8] text-[#2C241E] font-bold text-sm transition-colors cursor-pointer"
+                                                                                                    title={`Decrease ${displayGunLabel} target count`}
+                                                                                                >
+                                                                                                    <Minus size={14} />
+                                                                                                </button>
+                                                                                                <input 
+                                                                                                    type="number" 
+                                                                                                    min="0"
+                                                                                                    max="20"
+                                                                                                    value={count} 
+                                                                                                    onChange={(e) => handleUpdateLayout(idx, gunType, Math.max(0, parseInt(e.target.value) || 0))}
+                                                                                                    className="w-12 text-sm font-bold text-center border border-[#D4A373]/30 rounded-lg bg-[#F5F2ED] py-1 focus:outline-none focus:border-[#D4A373]"
+                                                                                                />
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    onClick={() => handleUpdateLayout(idx, gunType, count + 1)}
+                                                                                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-[#F5F2ED] hover:bg-[#E5E0D8] text-[#2C241E] font-bold text-sm transition-colors cursor-pointer"
+                                                                                                    title={`Increase ${displayGunLabel} target count`}
+                                                                                                >
+                                                                                                    <Plus size={14} />
+                                                                                                </button>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        {(gunType === 'r' || gunType === 'p') && (
+                                                                                            <div className="flex items-center justify-between gap-2">
+                                                                                                <span className="text-[10px] text-[#8C827A] font-semibold uppercase tracking-wider">Label:</span>
+                                                                                                <div className="flex gap-1">
+                                                                                                    {(gunType === 'r' ? ['R', 'R/P'] : ['P', 'R/P']).map((lbl) => {
+                                                                                                        const isActive = gunType === 'r' ? rifleLabel === lbl : pistolLabel === lbl;
+                                                                                                        return (
+                                                                                                            <button
+                                                                                                                key={lbl}
+                                                                                                                type="button"
+                                                                                                                onClick={() => gunType === 'r' ? handleUpdateRifleLabel(idx, lbl) : handleUpdatePistolLabel(idx, lbl)}
+                                                                                                                className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                                                                                                                    isActive
+                                                                                                                        ? (gunType === 'p' ? 'bg-[#D4A373] text-white shadow-xs' : 'bg-[#2C241E] text-white shadow-xs')
+                                                                                                                        : 'bg-white hover:bg-[#F5F2ED] text-[#5C544E] border border-[#E5E0D8]'
+                                                                                                                }`}
+                                                                                                                title={`Label ${gunType === 'r' ? 'rifle' : 'pistol'} targets as "${lbl}"`}
+                                                                                                            >
+                                                                                                                {lbl}
+                                                                                                            </button>
+                                                                                                        );
+                                                                                                    })}
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        )}
+
+                                                                                        <div className="space-y-1">
+                                                                                            <div className="flex items-center justify-between text-[10px] text-[#8C827A] font-semibold uppercase tracking-wider">
+                                                                                                <span className="flex items-center gap-1">
+                                                                                                    <Shapes size={10} /> Row Shape
+                                                                                                </span>
+                                                                                                <span>{SHAPE_LABELS[rowShape]}</span>
+                                                                                            </div>
+                                                                                            <div className="flex flex-wrap gap-1">
+                                                                                                {SHAPE_ORDER.map((s) => {
+                                                                                                    const isSelected = rowShape === s;
+                                                                                                    return (
+                                                                                                        <button
+                                                                                                            key={s}
+                                                                                                            type="button"
+                                                                                                            onClick={() => handleUpdateRowShape(idx, gunType, s)}
+                                                                                                            className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                                                                                                isSelected
+                                                                                                                    ? 'bg-[#2C241E] text-white shadow-xs'
+                                                                                                                    : 'bg-white hover:bg-[#F5F2ED] text-[#5C544E] border border-[#E5E0D8]'
+                                                                                                            }`}
+                                                                                                            title={`Set all ${gunLabel} targets to ${SHAPE_LABELS[s]}`}
+                                                                                                        >
+                                                                                                            <TargetShapeGraphic 
+                                                                                                                shape={s} 
+                                                                                                                type={gunType} 
+                                                                                                                className="w-3.5 h-3.5 shrink-0" 
+                                                                                                                showLabel={false} 
+                                                                                                            />
+                                                                                                            <span>{SHAPE_LABELS[s]}</span>
+                                                                                                        </button>
+                                                                                                    );
+                                                                                                })}
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        {count > 0 ? (
+                                                                                            <div className="pt-1.5 border-t border-[#E5E0D8]/50">
+                                                                                                <div className="flex gap-1 flex-nowrap items-center justify-center px-1.5 py-2 bg-[#F5F2ED]/60 rounded-lg border border-dashed border-[#D4A373]/30 overflow-x-auto">
+                                                                                                    {Array.from({ length: count }).map((_, i) => {
+                                                                                                        const currentShape = getTargetShape(pos, gunType, i);
+                                                                                                        return (
+                                                                                                            <div key={i} className="flex flex-col items-center shrink-0">
+                                                                                                                <TargetShapeGraphic
+                                                                                                                    shape={currentShape}
+                                                                                                                    type={gunType}
+                                                                                                                    label={gunType === 'r' ? rifleLabel : gunType === 'p' ? pistolLabel : undefined}
+                                                                                                                    interactive={true}
+                                                                                                                    onClick={() => handleCycleTargetShape(idx, gunType, i)}
+                                                                                                                    className="w-8 h-8"
+                                                                                                                    title={`${displayGunLabel} #${i + 1}: ${SHAPE_LABELS[currentShape]} (Click to change shape)`}
+                                                                                                                />
+                                                                                                                <span className="text-[9px] font-semibold text-[#8C827A] truncate max-w-[36px]">
+                                                                                                                    {SHAPE_LABELS[currentShape]}
+                                                                                                                </span>
+                                                                                                            </div>
+                                                                                                        );
+                                                                                                    })}
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        ) : (
+                                                                                            <p className="text-[10px] text-[#A69F98] italic text-center py-0.5">
+                                                                                                0 targets
+                                                                                            </p>
+                                                                                        )}
+                                                                                    </div>
+                                                                                );
+                                                                            })}
+                                                                            <p className="text-[10px] text-[#A69F98] italic text-center">
+                                                                                💡 Click any target icon above to cycle its individual shape.
+                                                                            </p>
+                                                                        </div>
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <span className="text-xs uppercase tracking-[0.2em] font-black text-[#A69F98] mb-4 text-center w-full truncate px-2">{pos.name}</span>
+                                                                        <div className="flex flex-col items-center gap-4 w-full">
+                                                                            {pos.r > 0 && (
+                                                                                <div className="flex flex-col items-center gap-1 w-full">
+                                                                                    <div className="flex gap-1 lg:gap-1.5 flex-nowrap justify-center items-center">
+                                                                                        {Array.from({ length: pos.r }).map((_, i) => {
+                                                                                            const s = getTargetShape(pos, 'r', i);
+                                                                                            return (
+                                                                                                <TargetShapeGraphic 
+                                                                                                    key={i} 
+                                                                                                    shape={s} 
+                                                                                                    type="r" 
+                                                                                                    label={pos.rLabel || 'R'}
+                                                                                                    className="w-9 h-9 lg:w-11 lg:h-11" 
+                                                                                                    title={`${pos.rLabel === 'R/P' ? 'Rifle/Pistol' : 'Rifle'} Target #${i + 1} (${SHAPE_LABELS[s]})`} 
+                                                                                                />
+                                                                                            );
+                                                                                        })}
+                                                                                    </div>
+                                                                                </div>
+                                                                            )}
+
+                                                                            {pos.p > 0 && (
+                                                                                <div className="flex flex-col items-center gap-1 w-full">
+                                                                                    <div className="flex gap-1 lg:gap-1.5 flex-nowrap justify-center items-center">
+                                                                                        {Array.from({ length: pos.p }).map((_, i) => {
+                                                                                            const s = getTargetShape(pos, 'p', i);
+                                                                                            return (
+                                                                                                <TargetShapeGraphic 
+                                                                                                    key={i} 
+                                                                                                    shape={s} 
+                                                                                                    type="p" 
+                                                                                                    label={pos.pLabel || 'P'}
+                                                                                                    className="w-9 h-9 lg:w-11 lg:h-11" 
+                                                                                                    title={`${pos.pLabel === 'R/P' ? 'Rifle/Pistol' : 'Pistol'} Target #${i + 1} (${SHAPE_LABELS[s]})`} 
+                                                                                                />
+                                                                                            );
+                                                                                        })}
+                                                                                    </div>
+                                                                                </div>
+                                                                            )}
+
+                                                                            {pos.s > 0 && (
+                                                                                <div className="flex flex-col items-center gap-1 w-full">
+                                                                                    <div className="flex gap-1 lg:gap-1.5 flex-nowrap justify-center items-center">
+                                                                                        {Array.from({ length: pos.s }).map((_, i) => {
+                                                                                            const s = getTargetShape(pos, 's', i);
+                                                                                            return (
+                                                                                                <TargetShapeGraphic 
+                                                                                                    key={i} 
+                                                                                                    shape={s} 
+                                                                                                    type="s" 
+                                                                                                    className="w-9 h-9 lg:w-11 lg:h-11" 
+                                                                                                    title={`Shotgun Target #${i + 1} (${SHAPE_LABELS[s]})`} 
+                                                                                                />
+                                                                                            );
+                                                                                        })}
+                                                                                    </div>
+                                                                                </div>
+                                                                            )}
+
+                                                                            {pos.r === 0 && pos.p === 0 && pos.s === 0 && (
+                                                                                <span className="text-xs text-[#A69F98] italic py-4">No targets engaged</span>
+                                                                            )}
+                                                                        </div>
+
+                                                                        <div className="mt-4 pt-2 border-t border-[#E5E0D8] w-full text-center text-[10px] font-bold text-[#A69F98]">
+                                                                            {pos.r}{pos.rLabel === 'R/P' ? ' R/P' : 'R'} / {pos.p}{pos.pLabel === 'R/P' ? ' R/P' : 'P'} / {pos.s}S
+                                                                        </div>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </main>
+
+                        {/* Footer */}
+                        <footer className="max-w-4xl mx-auto px-6 py-12 border-t border-[#E5E0D8] text-center">
+                            <p className="text-[#A69F98] text-sm">
+                                &copy; {new Date().getFullYear()} {(matchInfo.club || '').toUpperCase()} • Cowboy Action Shooting • v{VERSION}
+                            </p>
+                            <p className="text-[#A69F98] text-[10px] mt-2 uppercase tracking-widest">
+                                Always follow SASS safety rules and range officer instructions.
+                            </p>
+                        </footer>
+
+                        {showHelp && (
+                            <div 
+                                className="fixed inset-0 bg-[#2C241E]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 screen-view"
+                                onClick={() => setShowHelp(false)}
+                            >
+                                <div 
+                                    className="bg-white rounded-3xl p-6 md:p-8 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-[#E5E0D8] text-[#2C241E] text-left"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <div className="flex justify-between items-center mb-6 border-b border-[#E5E0D8] pb-4">
+                                        <div className="flex items-center gap-3">
+                                            <HelpCircle className="text-[#D4A373] w-7 h-7" />
+                                            <div>
+                                                <h2 className="text-2xl font-serif font-bold">Match Coordinator Guide</h2>
+                                                <p className="text-xs text-[#A69F98] uppercase tracking-wider font-semibold">How to manage & edit stage briefings</p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => setShowHelp(false)}
+                                            className="p-1.5 rounded-full hover:bg-[#F5F2ED] transition-colors"
+                                        >
+                                            <X size={20} />
+                                        </button>
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <Layout className="w-4 h-4" /> Global Views & Controls
+                                            </h3>
+                                            <ul className="list-disc list-inside space-y-1 text-sm text-[#5C544E] pl-2">
+                                                <li><strong className="text-[#2C241E]">Match Summary:</strong> View total round counts, manage CSV backups, or clear all stage records in one unified panel.</li>
+                                                <li><strong className="text-[#2C241E]">View Stages:</strong> Navigate stage-by-stage using left/right buttons to inspect shooting rules and targets.</li>
+                                                <li><strong className="text-[#2C241E]">Add Stage:</strong> Instantly append a fresh customized stage to the bottom of the match booklet.</li>
+                                            </ul>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <Edit2 className="w-4 h-4" /> How to Edit a Stage or Match
+                                            </h3>
+                                            <div className="bg-[#F5F2ED] p-4 rounded-2xl border border-[#E5E0D8] text-sm text-[#5C544E] space-y-3">
+                                                <p>
+                                                    1. Click <strong className="text-[#2C241E] inline-flex items-center gap-1">Edit Stage</strong> (or <strong className="text-[#2C241E]">Edit Match</strong> if on the Summary tab) in the header.
+                                                </p>
+                                                <p>
+                                                    2. Input fields will outline in brown. You can now edit:
+                                                </p>
+                                                <ul className="list-disc list-inside space-y-1 pl-4">
+                                                    <li><strong className="text-[#2C241E]">Club Name & Match Date:</strong> Edit these directly in the main dark header at the very top of the screen.</li>
+                                                    <li><strong className="text-[#2C241E]">Stage Name:</strong> Change this inside the text input box which is centered at the top of the card when editing. If a stage name starts with "1911", its pistol count is automatically added to the 1911 match round count rather than the standard Pistol totals.</li>
+                                                    <li>Gun orders (e.g. "Pistol, rifle, shotgun"), round limits, and staging setup descriptors.</li>
+                                                    <li>Verbal commands inside the "Verbal Start Line" bubble.</li>
+                                                    <li>Precise shooting / target sweeping sequence plans.</li>
+                                                </ul>
+                                                <p>
+                                                    3. <strong className="text-[#2C241E]">Manage Positions & Target Layouts:</strong> In the bottom "Target Layout" section of each stage, you can customize the firing locations:
+                                                </p>
+                                                <ul className="list-disc list-inside space-y-1 pl-4">
+                                                    <li><strong className="text-[#2C241E]">Rename a Position:</strong> While editing, click on any position title text box (e.g. "A", "B", "C") and type a new custom label like "Left Window", "Fence", or "Pos D".</li>
+                                                    <li><strong className="text-[#2C241E]">Add Firing Position:</strong> Click the <strong className="text-[#2C241E] inline-flex items-center gap-0.5 bg-[#D4A373]/15 px-1.5 py-0.5 rounded text-[10px]">+ Add Position</strong> button on the right to append another position (up to 5 maximum).</li>
+                                                    <li><strong className="text-[#2C241E]">Delete Firing Position:</strong> Hover over any position card and click the small <strong className="text-red-500 font-bold">X</strong> icon that appears in the top-right corner (requires a minimum of 1 position).</li>
+                                                    <li><strong className="text-[#2C241E]">Change Target Counts:</strong> Specify type and number of targets at each position using the <strong className="text-[#2C241E]">+</strong> or <strong className="text-[#2C241E]">-</strong> buttons.</li>
+                                                    <li><strong className="text-[#2C241E]">Delete Whole Stage:</strong> At the very top of your selected stage card, click the red Trash Can (<strong className="text-red-500">Trash</strong>) icon next to the stage name input field to delete the current stage (requires at least 1 remaining stage).</li>
+                                                </ul>
+                                                <p>
+                                                    4. Click <strong className="text-[#2C241E] inline-flex items-center gap-1">Save changes</strong> to lock them in and update live round counts.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <Printer className="w-4 h-4" /> Paper & Printing Formats
+                                            </h3>
+                                            <p className="text-sm text-[#5C544E] pl-2 leading-relaxed">
+                                                Click the <strong className="text-[#2C241E] inline-flex items-center gap-1">Printer</strong> icon in the header or on the summary dashboard. SASS match summaries and stage briefs are designed to format beautifully into high-contrast black-and-white sheets on physical printers, cleanly stripping toolbars, buttons, and margins automatically.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <FileText className="w-4 h-4" /> Backup & Shared Loadouts (CSV)
+                                            </h3>
+                                            <p className="text-sm text-[#5C544E] pl-2 leading-relaxed">
+                                                Under <strong className="text-[#2C241E]">Match Summary</strong>, use <strong className="text-[#2C241E]">Save File</strong> or <strong className="text-[#2C241E]">Load File (CSV)</strong> to backup and restore entire cowboy shooting matches, making it easy to share setups with other club members.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <Target className="w-4 h-4" /> Toggle Maximum Targets Block
+                                            </h3>
+                                            <p className="text-sm text-[#5C544E] pl-2 leading-relaxed">
+                                                By default, the Match Summary dashboard and print versions display the <strong className="text-[#2C241E]">Maximum Targets per Position</strong> block. If your club does not require this calculation, you can turn it off. Click <strong className="text-[#2C241E]">Match Summary</strong>, then click <strong className="text-[#2C241E]">Edit Match</strong>, and uncheck the <strong className="text-[#2C241E]">Show in Match Summary & Print</strong> option. This will completely hide the block in both the screen summary and the printed output.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-[#D4A373] mb-2 flex items-center gap-2">
+                                                <Info className="w-4 h-4" /> Pre-loaded Stages & Device Persistence
+                                            </h3>
+                                            <p className="text-sm text-[#5C544E] pl-2 leading-relaxed">
+                                                When you first open the app, a default set of stages is automatically pre-loaded. Any edits you make are saved locally to your current browser's storage (<strong className="text-[#2C241E]">localStorage</strong>). Because this data is private and stored locally on your specific device, opening the app on a separate device or a different browser will start with the default pre-loaded stages. To work across separate devices, simply use the <strong className="text-[#2C241E]">Save File</strong> option on one device to download the CSV, and click <strong className="text-[#2C241E]">Load File (CSV)</strong> on the other device!
+                                            </p>
+                                        </div>
+
+                                        <div className="pt-4 border-t border-[#E5E0D8]/60 text-center sm:text-left">
+                                            <p className="text-xs font-semibold text-[#8C827A] italic">
+                                                Suggestions, changes or problems contact JP Remington
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-8 pt-4 border-t border-[#E5E0D8] flex justify-end">
+                                        <button
+                                            onClick={() => setShowHelp(false)}
+                                            className="px-6 py-2.5 bg-[#2C241E] text-[#F5F2ED] rounded-full text-sm font-bold hover:bg-[#D4A373] transition-all"
+                                        >
+                                            Happy Shooting, Partner!
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Print View */}
+                    <div className="hidden print:block print-view bg-white text-black p-0 m-0">
+                        {/* Match Summary Page */}
+                        <div className="p-4 min-h-[95vh] flex flex-col page-break-after-always break-inside-avoid">
+                            <div className="border-b-8 border-black pb-4 mb-8">
+                                <h1 className="text-5xl font-serif font-bold uppercase tracking-tighter">{(matchInfo.club || '').toUpperCase()}</h1>
+                                <p className="text-xl font-bold tracking-[0.2em] uppercase mt-2 text-gray-600">Match Summary • {matchInfo.month}</p>
+                            </div>
+
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div className="border-4 border-black p-4 rounded-3xl text-center">
+                                    <p className="text-xs uppercase font-black mb-1 tracking-widest">Total Rifle</p>
+                                    <p className="text-4xl font-serif font-black">{totals.rifle}</p>
+                                </div>
+                                <div className="border-4 border-black p-4 rounded-3xl text-center">
+                                    <p className="text-xs uppercase font-black mb-1 tracking-widest">Total Pistol</p>
+                                    <p className="text-4xl font-serif font-black">{totals.pistol}</p>
+                                </div>
+                                <div className="border-4 border-black p-4 rounded-3xl text-center">
+                                    <p className="text-xs uppercase font-black mb-1 tracking-widest">Total 1911</p>
+                                    <p className="text-4xl font-serif font-black">{totals.pistol1911}</p>
+                                </div>
+                                <div className="border-4 border-black p-4 rounded-3xl text-center">
+                                    <p className="text-xs uppercase font-black mb-1 tracking-widest">Total Shotgun</p>
+                                    <p className="text-4xl font-serif font-black">{totals.shotgun}{hasPlus.shotgun ? '+' : ''}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex-grow">
+                                {!matchInfo.hideMaxTargets && (
+                                    <>
+                                        <h2 className="text-2xl font-serif font-bold mb-6 border-b-4 border-black pb-2 inline-block">Maximum Targets per Position</h2>
+                                        <div className="grid grid-cols-3 gap-4 mb-8">
+                                            {maxTargets.map((target, idx) => (
+                                                <div key={idx} className="border-2 border-black px-3 py-4 rounded-2xl relative">
+                                                    <span className="absolute top-2 left-4 font-serif font-black text-3xl text-black/10">{String.fromCharCode(65 + idx)}</span>
+                                                    <p className="text-center text-xs uppercase font-black mb-4 tracking-widest">Position {String.fromCharCode(65 + idx)}</p>
+                                                    <div className="space-y-4 w-full">
+                                                        <div className="flex items-center border-b border-black/10 pb-2">
+                                                            <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                {Array.from({ length: target.r || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={target.rShape || 'square'} type="r" label={target.rLabel || 'R'} isPrint={true} className="w-7 h-7" />
+                                                                ))}
+                                                            </div>
+                                                            <div className="w-6 shrink-0 text-right text-xl font-black">{target.r}</div>
+                                                        </div>
+                                                        <div className="flex items-center border-b border-black/10 pb-2">
+                                                            <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                {Array.from({ length: target.p || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={target.pShape || 'square'} type="p" label={target.pLabel || 'P'} isPrint={true} className="w-7 h-7" />
+                                                                ))}
+                                                            </div>
+                                                            <div className="w-6 shrink-0 text-right text-xl font-black">{target.p}</div>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <div className="flex-1 flex gap-1 flex-nowrap justify-center items-center">
+                                                                {Array.from({ length: target.s || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={target.sShape || 'square'} type="s" isPrint={true} className="w-7 h-7" />
+                                                                ))}
+                                                            </div>
+                                                            <div className="w-6 shrink-0 text-right text-xl font-black">{target.s}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+
+                                {matchInfo.targetSetupInstructions && (
+                                    <div id="print-target-setup-instructions-html" className="mt-8 break-inside-avoid">
+                                        <h2 className="text-2xl font-serif font-bold mb-4 border-b-4 border-black pb-2 inline-block">Target Setup Instructions</h2>
+                                        <div className="border-2 border-black p-6 rounded-2xl whitespace-pre-wrap text-lg leading-relaxed font-sans text-left">
+                                            {matchInfo.targetSetupInstructions}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="mt-auto pt-6 border-t-2 border-black text-center">
+                                <p className="text-sm font-bold uppercase tracking-widest">Always follow SASS safety rules and range officer instructions. • v{VERSION}</p>
+                            </div>
+                        </div>
+
+                        {stages.map((stage, sIdx) => (
+                            <div key={stage.id} className="p-4 border-b-2 border-black last:border-0 min-h-[95vh] flex flex-col page-break-after-always break-inside-avoid">
+                                <div className="flex justify-between items-start border-b-4 border-black pb-2 mb-4">
+                                    <div>
+                                        <h1 className="text-3xl font-serif font-bold uppercase">{(matchInfo.club || '').toUpperCase()}</h1>
+                                        <p className="text-lg font-bold">{(matchInfo.month || '').toUpperCase()} - {stage.name}</p>
+                                    </div>
+                                    <div className="text-right border-l-4 border-black pl-6">
+                                        <p className="font-black text-2xl">Rifle: {stage.rifleRounds}</p>
+                                        <p className="font-black text-2xl">Pistol: {stage.pistolRounds}</p>
+                                        <p className="font-black text-2xl">Shotgun: {stage.shotgunRounds}</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-6 mb-4">
+                                    <div className="space-y-4">
+                                        <div>
+                                            <h4 className="text-[10px] uppercase font-black border-b border-black mb-1 pb-0.5">Staging</h4>
+                                            <p className="text-lg leading-tight">{stage.staging}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-[10px] uppercase font-black border-b border-black mb-1 pb-0.5">Start Position</h4>
+                                            <p className="text-lg leading-tight">{stage.startPosition}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-[10px] uppercase font-black border-b border-black mb-1 pb-0.5">Firearm Order</h4>
+                                            <p className="text-lg leading-tight font-bold">{stage.firearmOrder}</p>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <h4 className="text-[10px] uppercase font-black border-b border-black mb-1 pb-0.5">Firing Positions</h4>
+                                            <p className="text-lg leading-tight">{stage.firingPositions}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-[10px] uppercase font-black border-b border-black mb-1 pb-0.5">Start Line</h4>
+                                            <p className="text-xl italic font-serif">"{stage.startLine}"</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white text-black p-4 rounded-xl mb-4 flex-grow border-4 border-black">
+                                    <h3 className="text-xl font-serif font-bold mb-4 border-b border-black/20 pb-1 flex items-center gap-3">
+                                        <Crosshair size={24} />
+                                        Shooting Sequences
+                                    </h3>
+                                    <div className="space-y-4">
+                                        {getSequenceOrder(stage.firearmOrder).map((type) => {
+                                            const field = `${type}Sequence`;
+                                            const label = type.charAt(0).toUpperCase() + type.slice(1);
+                                            return (
+                                                <div key={type} className="border-l-4 border-[#D4A373] pl-4">
+                                                    <h5 className="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">{label}</h5>
+                                                    <p className="text-xl font-medium leading-tight">{stage[field]}</p>
+                                                </div>
+                                            );
+                                        })}
+                                        
+                                        {stage.otherInstructions && (
+                                            <div className="border-l-4 border-[#D4A373] pl-4">
+                                                <h5 className="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Other Instructions</h5>
+                                                <p className="text-xl font-medium leading-tight">{stage.otherInstructions}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {Array.isArray(stage.layout) && (
+                                    <div className="mt-auto">
+                                        <h4 className="text-[10px] uppercase font-black border-b border-black mb-2 pb-0.5">Target Layout</h4>
+                                        <div className={`grid ${
+                                            stage.layout.length === 1 ? 'grid-cols-1 gap-4' :
+                                            stage.layout.length === 2 ? 'grid-cols-2 gap-4' :
+                                            stage.layout.length === 3 ? 'grid-cols-3 gap-3' :
+                                            stage.layout.length === 4 ? 'grid-cols-4 gap-2' :
+                                            'grid-cols-5 gap-2'
+                                        }`}>
+                                            {stage.layout.map((pos, idx) => {
+                                                if (!pos) return null;
+                                                const printCardPadding =
+                                                    stage.layout.length >= 5 ? 'px-1 py-3' :
+                                                    stage.layout.length === 4 ? 'px-1.5 py-3' :
+                                                    stage.layout.length === 3 ? 'px-2 py-3' :
+                                                    'p-4';
+                                                const printRowGap = stage.layout.length >= 4 ? 'gap-0.5' : 'gap-1';
+                                                const printTargetSize =
+                                                    stage.layout.length >= 5 ? 'w-5 h-5' :
+                                                    stage.layout.length === 4 ? 'w-6 h-6' :
+                                                    stage.layout.length === 3 ? 'w-8 h-8' :
+                                                    'w-9 h-9';
+                                                return (
+                                                    <div key={idx} className={`border-2 border-black rounded-xl ${printCardPadding} flex flex-col items-center justify-center relative`}>
+                                                        <span className="text-[10px] uppercase font-black text-black mb-2 border-b border-black/20 w-full text-center truncate px-1">{pos.name}</span>
+                                                        <div className="flex flex-col items-center gap-4 w-full">
+                                                            <div className={`flex ${printRowGap} flex-nowrap justify-center items-center`}>
+                                                                {Array.from({ length: pos.r || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={getTargetShape(pos, 'r', i)} type="r" label={pos.rLabel || 'R'} isPrint={true} className={printTargetSize} />
+                                                                ))}
+                                                            </div>
+                                                            <div className={`flex ${printRowGap} flex-nowrap justify-center items-center`}>
+                                                                {Array.from({ length: pos.p || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={getTargetShape(pos, 'p', i)} type="p" label={pos.pLabel || 'P'} isPrint={true} className={printTargetSize} />
+                                                                ))}
+                                                            </div>
+                                                            <div className={`flex ${printRowGap} flex-nowrap justify-center items-center`}>
+                                                                {Array.from({ length: pos.s || 0 }).map((_, i) => (
+                                                                    <TargetShapeGraphic key={i} shape={getTargetShape(pos, 's', i)} type="s" isPrint={true} className={printTargetSize} />
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                        <div className="mt-2 text-[10px] font-black">
+                                                            {pos.r}{pos.rLabel === 'R/P' ? ' R/P' : 'R'}/{pos.p}{pos.pLabel === 'R/P' ? ' R/P' : 'P'}/{pos.s}S
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
